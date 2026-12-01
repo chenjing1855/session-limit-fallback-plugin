@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "type": "string",
+      "description": "交接消息中给出的当前续接会话ID"
+    },
+    "agentId": {
+      "type": "string",
+      "description": "可选：关联子代理ID"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "未指定agentId时，每次读取10个关联子代理，使用返回的nextOffset继续"
+    }
+  },
+  "required": [
+    "sessionId"
+  ],
+  "additionalProperties": false
+}

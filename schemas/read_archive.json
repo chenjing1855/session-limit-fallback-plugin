@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string",
+      "description": "交接消息列出的插件归档路径"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "sessionId",
+    "path"
+  ],
+  "additionalProperties": false
+}

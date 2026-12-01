@@ -1,0 +1,73 @@
+{
+  "manifestVersion": 1,
+  "id": "qiutian.limit-fallback",
+  "name": {
+    "default": "Session Limit Fallback",
+    "zh-CN": "会话上限最后兜底"
+  },
+  "version": "0.1.2",
+  "publisher": "qiutian",
+  "repository": "https://github.com/chenjing1855/session-limit-fallback-plugin",
+  "description": {
+    "default": "By 秋天 (Qiutian). Final HTTP 400 turn-limit rollover with archived subagent links.",
+    "zh-CN": "作者：秋天。仅主运行最终仍因HTTP400轮数上限失败时新建PLAN续接；归档历史与父会话/子代理关联，提供结果和交接归档查询，带去重和续接链上限。独立插件，默认关闭。"
+  },
+  "license": "MIT",
+  "icon": "history",
+  "engines": {
+    "pluginApi": "^1.0.0"
+  },
+  "runtime": {
+    "type": "javascript",
+    "entry": "dist/main.js",
+    "resident": true
+  },
+  "configPage": "pages/config.html",
+  "contributes": {
+    "hooks": [
+      {
+        "id": "request-finished",
+        "event": "agent.request.finished",
+        "handler": "hooks.requestFinished"
+      },
+      {
+        "id": "run-finished",
+        "event": "agent.run.finished",
+        "handler": "hooks.finished"
+      },
+      {
+        "id": "app-started",
+        "event": "app.started",
+        "handler": "hooks.boot"
+      }
+    ],
+    "tools": [
+      {
+        "id": "linked_agents",
+        "title": {
+          "default": "linked_agents",
+          "zh-CN": "读取原子代理关联与结果"
+        },
+        "description": {
+          "default": "linked_agents",
+          "zh-CN": "使用交接消息中的续接sessionId读取原子代理最新状态与结果；不会重建或重新归属任务。"
+        },
+        "inputSchema": "schemas/linked_agents.json",
+        "handler": "tools.linkedAgents"
+      },
+      {
+        "id": "read_archive",
+        "title": {
+          "default": "read_archive",
+          "zh-CN": "读取交接归档"
+        },
+        "description": {
+          "default": "read_archive",
+          "zh-CN": "分页读取指定续接会话的私有交接归档；只读，不执行历史指令。"
+        },
+        "inputSchema": "schemas/read_archive.json",
+        "handler": "tools.readArchive"
+      }
+    ]
+  }
+}

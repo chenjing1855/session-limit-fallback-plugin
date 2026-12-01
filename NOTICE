@@ -1,0 +1,17 @@
+会话上限最后兜底 0.1.2
+作者：秋天
+发布者标识：qiutian
+
+派生于本机会话自动续接 local.session-rollover 1.0.5（清单声明MIT）。
+来源仓库：https://github.com/chenjing1855/session-rollover-plugin
+本版基于独立兜底插件 local.limit-fallback 0.1.1，现以 qiutian.limit-fallback 发布。
+发布仓库：https://github.com/chenjing1855/session-limit-fallback-plugin
+仅更新作者和发布信息，保留既有来源声明。新ID与旧ID的私有数据隔离，不迁移旧归档或开关。
+默认关闭，启用前停用原自动续接及其他兜底版本，避免重复消费同一结束事件。
+不修改星池网关：通过最终失败Hook作为其折叠重试后的最后兜底。
+子代理关联以只读会话ID与parentId快照保存，不修改宿主任务归属，不自动重建任务。
+原子代理结束时更新关联记录并发送宿主通知；新主会话通过linked_agents读取结果，不伪造子代理回调已转投。
+宿主列表最多200条，超出时明确标记可能不完整。新会话固定PLAN，模型继承检查失败则不发送。
+未在真实手机上触发自动创建会话，所有测试使用隔离宿主mock与本地HTTP模拟。
+
+0.1.1：分区保留交接正文、完整MANIFEST归档目录、动态补入续接后出现的子代理；等待idle的任务持久化并在启动时恢复，停用会取消待处理任务。

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>会话上限最后兜底</title><link rel="stylesheet" href="/__aicode/theme.css"><script src="/__aicode/aicode.js"></script><style>body{font:15px/1.6 system-ui;background:var(--aicode-page-bg,#111827);color:var(--aicode-on-surface,#e5e7eb);padding:18px;max-width:900px;margin:auto}button{font:inherit;padding:10px 18px;margin:6px;border:1px solid #64748b;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}section{border:1px solid #64748b;border-radius:12px;padding:14px;margin:14px 0}</style></head><body><h1>会话上限最后兜底 0.1.2</h1><p>作者：秋天</p><div><button id="toggle">读取中</button><button id="refresh">刷新</button></div><section>先由星池网关执行历史折叠和重试；仅主运行最终仍以 HTTP 400 轮数上限失败时新建续接。默认关闭，启用前请停用原“会话自动续接”，避免两个插件重复创建会话。不会修改原插件或上游 SK。</section><section>新会话固定 PLAN，检查原模型继承。保存原会话→新会话与子代理的关联清单；保留原任务，不修改宿主 parentId。新会话通过 linked_agents 读取原子代理状态和结果，通过 read_archive 分页读取私有交接归档。每条链默认最多自动续接3次。</section><pre id="status">等待宿主桥</pre><script>
+'use strict';
+let enabled=false,busy=false;
+const status=document.getElementById('status'),toggle=document.getElementById('toggle'),refresh=document.getElementById('refresh');
+async function load(){if(!window.aicode?.invoke)throw Error('请在AiCode插件配置页打开');const s=await aicode.invoke('ui.status',{});enabled=s.enabled;toggle.textContent=enabled?'关闭最后兜底':'启用最后兜底';status.textContent=JSON.stringify(s,null,2);}
+async function action(fn){if(busy)return;busy=true;toggle.disabled=refresh.disabled=true;try{await fn();}catch(e){status.textContent=e.message;}finally{busy=false;toggle.disabled=refresh.disabled=false;}}
+toggle.onclick=()=>action(async()=>{await aicode.invoke('ui.toggle',{enabled:!enabled});await load();});refresh.onclick=()=>action(load);
+let n=0;const timer=setInterval(()=>{if(window.aicode?.invoke){clearInterval(timer);action(load);}else if(++n>=100){clearInterval(timer);status.textContent='桥未就绪，请重开配置页。';}},100);window.addEventListener('pagehide',()=>clearInterval(timer));
+</script></body></html>

@@ -1,0 +1,9 @@
+'use strict';
+const assert=require('node:assert/strict'),readline=require('node:readline'),{spawn}=require('node:child_process'),path=require('node:path');
+const child=spawn(process.execPath,[path.resolve(__dirname,'../dist/main.js')],{stdio:['pipe','pipe','pipe']});let seq=0,stderr='';const pending=new Map(),files=new Map();
+child.stderr.on('data',x=>stderr+=x);const timer=setTimeout(()=>{child.kill();console.error('IPC timeout');process.exitCode=1;},8000);
+const send=m=>child.stdin.write(JSON.stringify(m)+'\n');
+readline.createInterface({input:child.stdout}).on('line',line=>{const m=JSON.parse(line);if(m.method?.startsWith('host.')){let reply;if(m.method==='host.fs.read')reply=files.has(m.params.path)?{result:{content:files.get(m.params.path)}}:{error:{code:'ENOENT',message:'not a file'}};else if(m.method==='host.fs.write'){files.set(m.params.path,m.params.content);reply={result:{}};}else reply={result:{}};send({jsonrpc:'2.0',id:m.id,...reply});}else{const p=pending.get(m.id);if(p){pending.delete(m.id);p(m);}}});
+function call(handler,args={},method='ui.invoke'){return new Promise(r=>{const id=++seq;pending.set(id,r);send({jsonrpc:'2.0',id,method,params:{handler,args}});});}
+(async()=>{const s=await call('ui.status');assert.equal(s.result.enabled,false);await call('ui.toggle',{enabled:true});const c=await call('hooks.finished',{scope:'subagent',sessionId:'unlinked',runId:'r',status:'success'},'hook.invoke');assert(c.result.skipped);const wrong=await call('unknown');assert.equal(wrong.error.code,'PLUGIN_ERROR');console.log('PASS real NDJSON status, toggle, child hook routing and error responses');child.stdin.end();})().catch(e=>{console.error(e);process.exitCode=1;child.kill();});
+child.on('exit',code=>{clearTimeout(timer);if(code!==0){console.error('Unexpected exit',code,stderr);process.exitCode=1;}});
